@@ -1,0 +1,48 @@
+<% content_for :title, "Clientes" %>
+<header class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight">Clientes</h1>
+    <p class="mt-1 text-sm text-gray-500"><%= pluralize(Customer.count, "cliente") %> registrados</p>
+  </div>
+  <%= link_to "Nuevo cliente", new_customer_path, class: "btn-primary" %>
+</header>
+
+<%= form_with url: customers_path, method: :get, class: "mb-4 flex flex-wrap gap-2" do |f| %>
+  <%= f.search_field :q, value: params[:q], placeholder: "Nombre, correo o teléfono", class: "input max-w-sm" %>
+  <%= f.select :segment, segment_options, { include_blank: "Todos los segmentos", selected: params[:segment] }, class: "input w-auto" %>
+  <%= f.submit "Buscar", class: "btn-secondary" %>
+<% end %>
+
+<div class="card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-left text-xs text-gray-500">
+        <tr>
+          <th class="px-4 py-3 font-medium">Cliente</th>
+          <th class="px-4 py-3 font-medium">Teléfono</th>
+          <th class="px-4 py-3 font-medium">Segmento</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        <% @customers.each do |customer| %>
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-3">
+                <%= customer_avatar(customer) %>
+                <div>
+                  <%= link_to customer.name, customer, class: "font-medium hover:text-brand" %>
+                  <div class="text-xs text-gray-500"><%= customer.email.presence || "Sin correo" %></div>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3"><%= customer.phone.presence || "—" %></td>
+            <td class="px-4 py-3"><%= segment_badge(customer) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <% if @customers.empty? %>
+    <p class="p-6 text-center text-sm text-gray-500">No hay clientes que coincidan.</p>
+  <% end %>
+</div>

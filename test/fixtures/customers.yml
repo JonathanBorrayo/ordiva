@@ -1,0 +1,10 @@
+mariana:
+  name: Mariana López
+  email: mariana@ejemplo.com
+  phone: "5512345678"
+  segment: frecuente
+
+esquina:
+  name: Café La Esquina
+  email: compras@ejemplo.com
+  segment: mayorista
