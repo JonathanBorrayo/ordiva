@@ -5,7 +5,7 @@ class StockMovement < ApplicationRecord
 
   validates :kind, presence: true
   validates :quantity, numericality: { only_integer: true, other_than: 0 }
-  validate :enough_stock, if: :salida?
+  validate :enough_stock, if: -> { salida? || ajuste? }
 
   after_create :apply_to_stock
 
@@ -16,7 +16,8 @@ class StockMovement < ApplicationRecord
   private
 
   def enough_stock
-    errors.add(:quantity, "supera las existencias") if product && quantity.to_i.abs > product.stock
+    return unless product && quantity
+    errors.add(:quantity, "supera las existencias") if product.stock + signed_quantity < 0
   end
 
   def apply_to_stock
