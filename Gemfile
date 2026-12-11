@@ -66,3 +66,7 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+gem "devise", "~> 5.0"
+gem "devise-i18n", "~> 1.16"
+gem "rails-i18n", "~> 8.1"
