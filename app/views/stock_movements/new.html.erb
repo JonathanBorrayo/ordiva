@@ -1,0 +1,41 @@
+<% content_for :title, "Registrar movimiento" %>
+<%= link_to "← Movimientos", stock_movements_path, class: "text-sm text-gray-500 hover:text-brand" %>
+<h1 class="mb-6 mt-1 text-2xl font-semibold tracking-tight">Registrar movimiento</h1>
+
+<%= form_with model: @movement, class: "card flex max-w-xl flex-col gap-5 p-6" do |f| %>
+  <%= render "shared/form_errors", record: @movement %>
+
+  <fieldset class="flex flex-col gap-2">
+    <legend class="label mb-2">Tipo</legend>
+    <div class="flex flex-wrap gap-2">
+      <% kinds = [["entrada", "Entrada"], ["salida", "Salida"]]
+         kinds << ["ajuste", "Ajuste"] if current_user.administrador? %>
+      <% kinds.each do |value, label| %>
+        <label class="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-gray-300 px-4 text-sm has-[:checked]:border-brand has-[:checked]:bg-blue-50 has-[:checked]:font-semibold">
+          <%= f.radio_button :kind, value, class: "sr-only" %> <%= label %>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="flex flex-col gap-1.5">
+    <%= f.label :product_id, "Producto", class: "label" %>
+    <%= f.select :product_id, product_options_for_movements, { prompt: "Elige un producto" }, class: "input" %>
+  </div>
+
+  <div class="flex flex-col gap-1.5">
+    <%= f.label :quantity, "Cantidad", class: "label" %>
+    <%= f.number_field :quantity, class: "input" %>
+    <p class="text-xs text-gray-500">En entradas y salidas escribe la cantidad en positivo. En un ajuste usa negativo para restar (por ejemplo −3 por merma).</p>
+  </div>
+
+  <div class="flex flex-col gap-1.5">
+    <%= f.label :reason, "Motivo o referencia", class: "label" %>
+    <%= f.text_field :reason, placeholder: "Ej. Compra a proveedor, venta, conteo físico", class: "input" %>
+  </div>
+
+  <div class="flex gap-2">
+    <%= f.submit "Registrar", class: "btn-primary" %>
+    <%= link_to "Cancelar", stock_movements_path, class: "btn-secondary" %>
+  </div>
+<% end %>

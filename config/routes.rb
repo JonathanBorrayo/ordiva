@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   devise_for :users
   resources :products
   resources :categories, except: %i[show new]
+  resources :stock_movements, only: %i[index new create]
 
   get "up" => "rails/health#show", as: :rails_health_check
 end

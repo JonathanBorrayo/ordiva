@@ -9,11 +9,11 @@ class StockMovement < ApplicationRecord
 
   after_create :apply_to_stock
 
-  private
-
   def signed_quantity
     salida? ? -quantity.abs : (ajuste? ? quantity : quantity.abs)
   end
+  
+  private
 
   def enough_stock
     errors.add(:quantity, "supera las existencias") if product && quantity.to_i.abs > product.stock
