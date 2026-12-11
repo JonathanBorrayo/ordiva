@@ -8,6 +8,7 @@ class StockMovement < ApplicationRecord
   validate :enough_stock, if: -> { salida? || ajuste? }
 
   after_create :apply_to_stock
+  after_create_commit :enqueue_low_stock_alert, if: :crossed_low_stock?
 
   def signed_quantity
     salida? ? -quantity.abs : (ajuste? ? quantity : quantity.abs)
@@ -22,6 +23,14 @@ class StockMovement < ApplicationRecord
 
   def apply_to_stock
     product.lock!
-    product.update!(stock: product.stock + signed_quantity)
+    before = product.stock
+    product.update!(stock: before + signed_quantity)
+    @crossed_low_stock = before > product.min_stock && product.stock <= product.min_stock
+  end
+
+  def crossed_low_stock? = @crossed_low_stock
+
+  def enqueue_low_stock_alert
+    LowStockAlertJob.perform_later(product_id)
   end
 end

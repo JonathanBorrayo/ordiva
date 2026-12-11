@@ -1,0 +1,4 @@
+Stock bajo: <%= @product.name %> (<%= @product.sku %>)
+Existencias: <%= @product.stock %> / mínimo <%= @product.min_stock %>
+
+Ver producto: <%= product_url(@product) %>

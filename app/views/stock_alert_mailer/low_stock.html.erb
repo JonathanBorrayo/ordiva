@@ -1,0 +1,13 @@
+<div style="font-family: Arial, sans-serif; max-width: 520px; color: #111;">
+  <h1 style="font-size: 20px; margin: 0 0 8px;">Stock bajo</h1>
+  <p style="margin: 0 0 16px; color: #555;">Este producto llegó a su mínimo y conviene reabastecerlo.</p>
+  <table style="border-collapse: collapse; width: 100%; font-size: 14px;">
+    <tr><td style="padding: 6px 0; color: #555;">Producto</td><td style="padding: 6px 0;"><strong><%= @product.name %></strong> (<%= @product.sku %>)</td></tr>
+    <tr><td style="padding: 6px 0; color: #555;">Existencias</td><td style="padding: 6px 0; color: <%= @product.stock.zero? ? '#b91c1c' : '#9a3412' %>;"><strong><%= @product.stock %></strong></td></tr>
+    <tr><td style="padding: 6px 0; color: #555;">Mínimo</td><td style="padding: 6px 0;"><%= @product.min_stock %></td></tr>
+  </table>
+  <p style="margin: 20px 0 0;">
+    <%= link_to "Ver producto en Ordiva", product_url(@product),
+          style: "display: inline-block; background: #2563eb; color: #fff; padding: 10px 16px; border-radius: 8px; text-decoration: none;" %>
+  </p>
+</div>
