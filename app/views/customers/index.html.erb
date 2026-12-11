@@ -25,12 +25,12 @@
       </thead>
       <tbody class="divide-y divide-gray-100">
         <% @customers.each do |customer| %>
-          <tr class="hover:bg-gray-50">
+          <tr class="relative cursor-pointer hover:bg-gray-50">
             <td class="px-4 py-3">
               <div class="flex items-center gap-3">
                 <%= customer_avatar(customer) %>
                 <div>
-                  <%= link_to customer.name, customer, class: "font-medium hover:text-brand" %>
+                  <%= link_to customer.name, customer, class: "font-medium hover:text-brand after:absolute after:inset-0" %>
                   <div class="text-xs text-gray-500"><%= customer.email.presence || "Sin correo" %></div>
                 </div>
               </div>
