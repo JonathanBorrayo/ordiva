@@ -1,0 +1,6 @@
+<h1 class="mb-6 text-2xl font-semibold tracking-tight">Editar categoría</h1>
+<%= form_with model: @category, class: "card flex max-w-xl flex-col gap-4 p-6" do |f| %>
+  <%= render "shared/form_errors", record: @category %>
+  <%= f.text_field :name, class: "input" %>
+  <div class="flex gap-2"><%= f.submit "Guardar", class: "btn-primary" %><%= link_to "Cancelar", categories_path, class: "btn-secondary" %></div>
+<% end %>

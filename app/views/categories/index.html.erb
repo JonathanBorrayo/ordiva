@@ -1,0 +1,21 @@
+<% content_for :title, "Categorías" %>
+<%= link_to "← Productos", products_path, class: "text-sm text-gray-500 hover:text-brand" %>
+<h1 class="mb-6 mt-1 text-2xl font-semibold tracking-tight">Categorías</h1>
+
+<%= form_with model: @category, class: "mb-5 flex max-w-xl gap-2" do |f| %>
+  <%= f.text_field :name, placeholder: "Nueva categoría", class: "input" %>
+  <%= f.submit "Agregar", class: "btn-primary" %>
+<% end %>
+
+<ul class="card max-w-xl divide-y divide-gray-100">
+  <% @categories.each do |category| %>
+    <li class="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+      <span><%= category.name %> <span class="text-gray-500">· <%= pluralize(category.products_count, "producto") %></span></span>
+      <span class="flex gap-3">
+        <%= link_to "Editar", edit_category_path(category), class: "text-brand" %>
+        <%= button_to "Eliminar", category, method: :delete, class: "text-red-700 cursor-pointer",
+              form: { data: { turbo_confirm: "¿Eliminar #{category.name}?" } } %>
+      </span>
+    </li>
+  <% end %>
+</ul>

@@ -1,0 +1,34 @@
+<%= form_with model: product, class: "card flex max-w-2xl flex-col gap-5 p-6" do |f| %>
+  <%= render "shared/form_errors", record: product %>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="flex flex-col gap-1.5"><%= f.label :name, "Nombre", class: "label" %><%= f.text_field :name, class: "input" %></div>
+    <div class="flex flex-col gap-1.5"><%= f.label :sku, "SKU", class: "label" %><%= f.text_field :sku, class: "input" %></div>
+    <div class="flex flex-col gap-1.5">
+      <%= f.label :category_id, "Categoría", class: "label" %>
+      <%= f.collection_select :category_id, Category.order(:name), :id, :name, { prompt: "Elige una categoría" }, class: "input" %>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <%= f.label :supplier_id, "Proveedor", class: "label" %>
+      <%= f.collection_select :supplier_id, Supplier.order(:name), :id, :name, { include_blank: "Sin proveedor" }, class: "input" %>
+    </div>
+    <div class="flex flex-col gap-1.5"><%= f.label :cost_price, "Costo", class: "label" %><%= f.number_field :cost_price, step: 0.01, min: 0, class: "input" %></div>
+    <div class="flex flex-col gap-1.5"><%= f.label :sale_price, "Precio de venta", class: "label" %><%= f.number_field :sale_price, step: 0.01, min: 0, class: "input" %></div>
+    <div class="flex flex-col gap-1.5"><%= f.label :min_stock, "Stock mínimo", class: "label" %><%= f.number_field :min_stock, min: 0, class: "input" %></div>
+    <% if product.new_record? %>
+      <div class="flex flex-col gap-1.5">
+        <%= label_tag "product[initial_stock]", "Existencia inicial", class: "label" %>
+        <%= number_field_tag "product[initial_stock]", params.dig(:product, :initial_stock) || 0, min: 0, class: "input" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-1.5"><%= f.label :description, "Descripción", class: "label" %><%= f.text_area :description, rows: 3, class: "input h-auto py-2" %></div>
+
+  <label class="flex items-center gap-2 text-sm"><%= f.check_box :active, class: "size-4" %> Producto activo</label>
+
+  <div class="flex gap-2">
+    <%= f.submit "Guardar", class: "btn-primary" %>
+    <%= link_to "Cancelar", product.persisted? ? product : products_path, class: "btn-secondary" %>
+  </div>
+<% end %>

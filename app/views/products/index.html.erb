@@ -1,0 +1,60 @@
+<% content_for :title, "Productos" %>
+<header class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight">Productos</h1>
+    <p class="mt-1 text-sm text-gray-500"><%= pluralize(Product.count, "producto") %> en tu catálogo</p>
+  </div>
+  <% if current_user.administrador? %>
+    <div class="flex gap-2">
+      <%= link_to "Categorías", categories_path, class: "btn-secondary" %>
+      <%= link_to "Nuevo producto", new_product_path, class: "btn-primary" %>
+    </div>
+  <% end %>
+</header>
+
+<%= form_with url: products_path, method: :get, class: "mb-4 flex flex-wrap gap-2" do |f| %>
+  <%= f.search_field :q, value: params[:q], placeholder: "Buscar por nombre o SKU", class: "input max-w-sm" %>
+  <%= f.select :category_id, options_from_collection_for_select(@categories, :id, :name, params[:category_id]),
+        { include_blank: "Todas las categorías" }, class: "input w-auto" %>
+  <%= f.hidden_field :status, value: params[:status] %>
+  <%= f.submit "Buscar", class: "btn-secondary" %>
+<% end %>
+
+<div class="card overflow-hidden">
+  <nav class="flex gap-1 border-b border-gray-200 px-2" aria-label="Filtrar por estado">
+    <% { nil => "Todos", "low" => "Stock bajo", "out" => "Agotados" }.each do |key, label| %>
+      <%= link_to label, products_path(request.query_parameters.merge("status" => key)),
+            class: ["border-b-2 px-3 py-3 text-sm", params[:status] == key ? "border-brand font-semibold" : "border-transparent text-gray-600 hover:text-gray-900"] %>
+    <% end %>
+  </nav>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 text-left text-xs text-gray-500">
+        <tr>
+          <th class="px-4 py-3 font-medium">Producto</th>
+          <th class="px-4 py-3 font-medium">Categoría</th>
+          <th class="px-4 py-3 text-right font-medium">Precio</th>
+          <th class="px-4 py-3 text-right font-medium">Existencias</th>
+          <th class="px-4 py-3 font-medium">Estado</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        <% @products.each do |product| %>
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3">
+              <%= link_to product.name, product, class: "font-medium hover:text-brand" %>
+              <div class="text-xs text-gray-500"><%= product.sku %></div>
+            </td>
+            <td class="px-4 py-3"><%= product.category.name %></td>
+            <td class="px-4 py-3 text-right"><%= money(product.sale_price) %></td>
+            <td class="px-4 py-3 text-right"><%= product.stock %> <span class="text-xs text-gray-500">/ mín. <%= product.min_stock %></span></td>
+            <td class="px-4 py-3"><%= stock_badge(product) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <% if @products.empty? %>
+    <p class="p-6 text-center text-sm text-gray-500">No hay productos que coincidan.</p>
+  <% end %>
+</div>
