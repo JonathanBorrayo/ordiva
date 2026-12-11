@@ -18,16 +18,30 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
-      <%= yield %>
-    </main>
+  <body class="bg-slate-50 font-sans text-gray-900 antialiased">
+    <% if user_signed_in? %>
+      <div class="flex min-h-screen" data-controller="sidebar">
+        <%= render "layouts/sidebar" %>
+        <main class="min-w-0 flex-1 px-6 py-7 lg:px-9">
+          <%= render "layouts/flash" %>
+          <%= yield %>
+        </main>
+      </div>
+    <% else %>
+      <main class="flex min-h-screen items-center justify-center px-4 py-12">
+        <div class="w-full max-w-sm">
+          <div class="mb-8 flex items-center justify-center gap-2.5 text-xl font-semibold">
+            <span class="size-7 rounded-lg bg-brand"></span>Ordiva
+          </div>
+          <%= render "layouts/flash" %>
+          <%= yield %>
+        </div>
+      </main>
+    <% end %>
   </body>
-    <% if notice %><p class="notice"><%= notice %></p><% end %>
-    <% if alert %><p class="alert"><%= alert %></p><% end %>
 </html>

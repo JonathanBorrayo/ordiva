@@ -1,4 +1,38 @@
-<div>
-  <h1 class="font-bold text-4xl">Dashboard#index</h1>
-  <p>Find me in app/views/dashboard/index.html.erb</p>
-</div>
+<header class="mb-6">
+  <h1 class="text-2xl font-semibold tracking-tight">Panel</h1>
+  <p class="mt-1 text-sm text-gray-500">Hola, <%= current_user.name %>. Este es el resumen de tu inventario.</p>
+</header>
+
+<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <% [["Productos activos", @products_count, "bg-blue-50 text-blue-700"],
+      ["Valor del inventario", money(@inventory_value), "bg-violet-50 text-violet-700"],
+      ["Movimientos hoy", @movements_today, "bg-emerald-50 text-emerald-700"],
+      ["Con stock bajo", @low_stock_count, "bg-amber-50 text-amber-700"]].each do |label, value, tint| %>
+    <div class="card flex items-start gap-3.5 p-5">
+      <span class="size-10 shrink-0 rounded-xl <%= tint %>"></span>
+      <div>
+        <p class="text-sm text-gray-500"><%= label %></p>
+        <p class="mt-1 text-2xl font-semibold"><%= value %></p>
+      </div>
+    </div>
+  <% end %>
+</section>
+
+<section class="card mt-5 p-5">
+  <h2 class="font-semibold">Alertas de stock</h2>
+  <% if @low_stock.any? %>
+    <ul class="mt-3 flex flex-col gap-2">
+      <% @low_stock.each do |product| %>
+        <li class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm <%= product.stock.zero? ? "bg-red-50" : "bg-orange-50" %>">
+          <span class="rounded-full bg-white px-2 py-0.5 text-xs font-semibold <%= product.stock.zero? ? "text-red-700" : "text-orange-800" %>">
+            <%= product.stock.zero? ? "Agotado" : "Bajo" %>
+          </span>
+          <span class="flex-1"><%= product.name %></span>
+          <span class="text-gray-500"><%= product.stock %> / <%= product.min_stock %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-2 text-sm text-gray-500">Todo en orden, no hay productos con stock bajo.</p>
+  <% end %>
+</section>

@@ -1,0 +1,30 @@
+<aside data-sidebar-target="panel" data-collapsed="false"
+       class="group sticky top-0 flex h-screen w-60 shrink-0 flex-col gap-1 border-r border-gray-200 bg-white px-3 py-5 transition-[width] duration-200 data-[collapsed=true]:w-[76px]">
+  <div class="flex items-center justify-between gap-2 px-1 pb-5 group-data-[collapsed=true]:justify-center">
+    <span class="flex items-center gap-2.5 pl-2 text-[17px] font-semibold group-data-[collapsed=true]:hidden">
+      <span class="size-6 rounded-lg bg-brand"></span>Ordiva
+    </span>
+    <button type="button" data-action="sidebar#toggle" data-sidebar-target="button" aria-expanded="true" aria-label="Contraer o expandir menú"
+            class="grid size-11 place-items-center rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50">
+      <%= icon "M4 6h16M4 12h16M4 18h16" %>
+    </button>
+  </div>
+
+  <nav aria-label="Principal" class="flex flex-col gap-1">
+    <% nav_items.each do |item| %>
+      <%= link_to item[:href], title: item[:label],
+            class: ["flex min-h-11 items-center gap-3 rounded-xl p-1.5 text-sm group-data-[collapsed=true]:justify-center",
+                    item[:active] ? "bg-gray-100 font-semibold text-gray-900" : "text-gray-600 hover:bg-gray-50"] do %>
+        <span class="grid size-8 shrink-0 place-items-center rounded-lg <%= item[:tint] %>"><%= icon item[:icon] %></span>
+        <span class="group-data-[collapsed=true]:hidden"><%= item[:label] %></span>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <div class="mt-auto border-t border-gray-100 pt-4 text-sm group-data-[collapsed=true]:hidden">
+    <p class="px-2 font-medium"><%= current_user.name %></p>
+    <p class="px-2 text-xs text-gray-500"><%= current_user.role.humanize %></p>
+    <%= button_to "Cerrar sesión", destroy_user_session_path, method: :delete,
+          class: "mt-2 w-full rounded-lg px-2 py-2 text-left text-gray-600 hover:bg-gray-50 cursor-pointer" %>
+  </div>
+</aside>
