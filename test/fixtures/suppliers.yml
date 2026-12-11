@@ -1,11 +1,3 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
-one:
-  name: MyString
-  email: MyString
-  phone: MyString
-
-two:
-  name: MyString
-  email: MyString
-  phone: MyString
+tostadores:
+  name: Tostadores del Sur
+  email: ventas@ejemplo.com

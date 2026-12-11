@@ -1,25 +1,30 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+cafe:
+  name: Café molido 500 g
+  sku: CAF-500
+  category: abarrotes
+  supplier: tostadores
+  cost_price: 120
+  sale_price: 189
+  stock: 50
+  min_stock: 10
+  active: true
 
-one:
-  name: MyString
-  sku: MyString
-  description: MyText
-  category: one
-  supplier: one
-  cost_price: 9.99
-  sale_price: 9.99
-  stock: 1
-  min_stock: 1
-  active: false
+taza:
+  name: Taza cerámica blanca
+  sku: TAZ-001
+  category: hogar
+  cost_price: 48
+  sale_price: 95
+  stock: 12
+  min_stock: 10
+  active: true
 
-two:
-  name: MyString
-  sku: MyString
-  description: MyText
-  category: two
-  supplier: two
-  cost_price: 9.99
-  sale_price: 9.99
-  stock: 1
-  min_stock: 1
-  active: false
+filtro:
+  name: Filtro de papel x100
+  sku: FIL-100
+  category: abarrotes
+  cost_price: 30
+  sale_price: 65
+  stock: 0
+  min_stock: 5
+  active: true
