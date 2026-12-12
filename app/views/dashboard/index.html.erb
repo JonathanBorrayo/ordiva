@@ -18,6 +18,11 @@
   <% end %>
 </section>
 
+<div class="mt-5 grid gap-5 lg:grid-cols-3">
+  <%= render "sales_trend", stats: @stats %>
+  <%= render "monthly_goal", goal: @goal, sold: @month_sold %>
+</div>
+
 <section class="card mt-5 p-5">
   <h2 class="font-semibold">Alertas de stock</h2>
   <% if @low_stock.any? %>

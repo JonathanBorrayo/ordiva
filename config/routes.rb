@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   resources :stock_movements, only: %i[index new create]
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
   resources :customers
+  resource :monthly_goal, only: :update
   resources :sales, only: %i[index show new create] do
   patch :cancel, on: :member
 end
