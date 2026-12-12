@@ -1,6 +1,7 @@
 class StockMovement < ApplicationRecord
   belongs_to :product
   belongs_to :user, optional: true
+  belongs_to :sale, optional: true
   enum :kind, { entrada: 0, salida: 1, ajuste: 2 }
 
   validates :kind, presence: true

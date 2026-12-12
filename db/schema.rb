@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_232352) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_235941) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -51,6 +51,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_232352) do
     t.index ["supplier_id"], name: "index_products_on_supplier_id"
   end
 
+  create_table "sale_items", force: :cascade do |t|
+    t.bigint "sale_id", null: false
+    t.bigint "product_id", null: false
+    t.integer "quantity", null: false
+    t.decimal "unit_price", precision: 10, scale: 2, null: false
+    t.decimal "line_total", precision: 10, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id"], name: "index_sale_items_on_product_id"
+    t.index ["sale_id"], name: "index_sale_items_on_sale_id"
+  end
+
+  create_table "sales", force: :cascade do |t|
+    t.bigint "customer_id"
+    t.bigint "user_id", null: false
+    t.string "number"
+    t.integer "status", default: 0, null: false
+    t.integer "payment_method", default: 0, null: false
+    t.decimal "subtotal", precision: 10, scale: 2, default: "0.0", null: false
+    t.decimal "tax", precision: 10, scale: 2, default: "0.0", null: false
+    t.decimal "total", precision: 10, scale: 2, default: "0.0", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_id"], name: "index_sales_on_customer_id"
+    t.index ["number"], name: "index_sales_on_number", unique: true
+    t.index ["user_id"], name: "index_sales_on_user_id"
+  end
+
   create_table "stock_movements", force: :cascade do |t|
     t.bigint "product_id", null: false
     t.integer "kind", null: false
@@ -59,7 +88,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_232352) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id"
+    t.bigint "sale_id"
     t.index ["product_id"], name: "index_stock_movements_on_product_id"
+    t.index ["sale_id"], name: "index_stock_movements_on_sale_id"
     t.index ["user_id"], name: "index_stock_movements_on_user_id"
   end
 
@@ -87,6 +118,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_232352) do
 
   add_foreign_key "products", "categories"
   add_foreign_key "products", "suppliers"
+  add_foreign_key "sale_items", "products"
+  add_foreign_key "sale_items", "sales"
+  add_foreign_key "sales", "customers"
+  add_foreign_key "sales", "users"
   add_foreign_key "stock_movements", "products"
+  add_foreign_key "stock_movements", "sales"
   add_foreign_key "stock_movements", "users"
 end

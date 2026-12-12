@@ -2,6 +2,7 @@ class Product < ApplicationRecord
   belongs_to :category
   belongs_to :supplier, optional: true
   has_many :stock_movements, dependent: :restrict_with_error
+  has_many :sale_items, dependent: :restrict_with_error
 
   validates :name, :sku, presence: true
   validates :sku, uniqueness: { case_sensitive: false }

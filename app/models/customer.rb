@@ -1,4 +1,5 @@
 class Customer < ApplicationRecord
+  has_many :sales, dependent: :restrict_with_error
   enum :segment, { regular: 0, frecuente: 1, mayorista: 2 }
 
   normalizes :email, with: ->(email) { email.strip.downcase }

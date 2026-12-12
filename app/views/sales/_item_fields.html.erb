@@ -1,0 +1,10 @@
+<div data-sale-form-target="row" class="grid grid-cols-[1fr_90px_110px_auto] items-center gap-2">
+  <%= f.select :product_id, product_options_for_sale(f.object.product_id),
+        { prompt: "Elige un producto" },
+        class: "input", data: { action: "sale-form#recalculate" }, "aria-label": "Producto" %>
+  <%= f.number_field :quantity, min: 1, value: f.object.quantity || 1, class: "input",
+        data: { action: "input->sale-form#recalculate" }, "aria-label": "Cantidad" %>
+  <span data-sale-form-target="lineTotal" class="text-right text-sm font-medium">$0.00</span>
+  <button type="button" data-action="sale-form#remove" aria-label="Quitar producto"
+          class="grid size-11 place-items-center rounded-xl text-gray-500 hover:bg-gray-100 cursor-pointer">✕</button>
+</div>

@@ -1,0 +1,48 @@
+<% content_for :title, "Venta #{@sale.number}" %>
+<header class="mb-6 flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <%= link_to "← Ventas", sales_path, class: "text-sm text-gray-500 hover:text-brand" %>
+    <h1 class="mt-1 flex items-center gap-3 text-2xl font-semibold tracking-tight">Venta <%= @sale.number %> <%= sale_status_badge(@sale) %></h1>
+    <p class="mt-1 text-sm text-gray-500">
+      <%= @sale.customer ? link_to(@sale.customer.name, @sale.customer, class: "text-brand") : "Público general" %>
+      · <%= l(@sale.created_at, format: :long) %> · <%= payment_label(@sale) %> · Atendió <%= @sale.user.name %>
+    </p>
+  </div>
+  <% if current_user.administrador? && !@sale.cancelada? %>
+    <%= button_to "Cancelar venta", cancel_sale_path(@sale), method: :patch, class: "btn-danger",
+          form: { data: { turbo_confirm: "¿Cancelar la venta #{@sale.number}? Las existencias regresarán al inventario." } } %>
+  <% end %>
+</header>
+
+<section class="card max-w-3xl p-5">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-left text-xs text-gray-500">
+        <tr>
+          <th class="py-2 font-medium">Producto</th>
+          <th class="py-2 text-right font-medium">Cantidad</th>
+          <th class="py-2 text-right font-medium">Precio</th>
+          <th class="py-2 text-right font-medium">Importe</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        <% @items.each do |item| %>
+          <tr>
+            <td class="py-2.5"><%= link_to item.product.name, item.product, class: "hover:text-brand" %></td>
+            <td class="py-2.5 text-right"><%= item.quantity %></td>
+            <td class="py-2.5 text-right"><%= money(item.unit_price) %></td>
+            <td class="py-2.5 text-right font-medium"><%= money(item.line_total) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <dl class="ml-auto mt-4 flex max-w-xs flex-col gap-1.5 border-t border-gray-100 pt-4 text-sm">
+    <div class="flex justify-between text-gray-500"><dt>Subtotal</dt><dd><%= money(@sale.subtotal) %></dd></div>
+    <div class="flex justify-between text-gray-500"><dt>IVA 16%</dt><dd><%= money(@sale.tax) %></dd></div>
+    <div class="flex justify-between text-lg font-semibold"><dt>Total</dt><dd><%= money(@sale.total) %></dd></div>
+  </dl>
+  <% if @sale.notes.present? %>
+    <p class="mt-4 rounded-xl bg-gray-50 p-3 text-sm text-gray-700"><%= @sale.notes %></p>
+  <% end %>
+</section>
