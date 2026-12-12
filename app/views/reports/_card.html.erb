@@ -1,0 +1,7 @@
+<%# Tarjeta igual para todas las gráficas: etiqueta, título, subtítulo y contenido %>
+<section class="card flex min-w-0 flex-col p-6">
+  <p class="text-xs font-semibold uppercase tracking-wider text-blue-700"><%= eyebrow %></p>
+  <h2 class="mt-1 text-lg font-semibold leading-snug"><%= title %></h2>
+  <p class="text-sm text-gray-500"><%= subtitle %></p>
+  <div class="mt-5 flex flex-1 flex-col"><%= yield %></div>
+</section>

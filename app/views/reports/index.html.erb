@@ -1,0 +1,174 @@
+<% content_for :title, "Reportes" %>
+<% period = "#{l(@report.from, format: "%-d %b")} – #{l(@report.to, format: "%-d %b %Y")}" %>
+
+<header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight">Reportes</h1>
+    <p class="mt-1 text-sm text-gray-500">
+      Del <%= l(@report.from, format: :long) %> al <%= l(@report.to, format: :long) %>
+    </p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <%= link_to "Exportar ventas (CSV)", sales_reports_path(report_params(@report).merge(format: :csv)), class: "btn-secondary", data: { turbo: false } %>
+    <%= link_to "Exportar inventario (CSV)", inventory_reports_path(format: :csv), class: "btn-primary", data: { turbo: false } %>
+  </div>
+</header>
+
+<%# Filtros en una sola fila %>
+<div class="card mb-6 flex flex-wrap items-end gap-3 p-4">
+  <nav class="flex flex-wrap rounded-xl bg-gray-100 p-1 text-sm">
+    <% SalesReport::PRESETS.each do |key, label| %>
+      <%= link_to label, reports_path(rango: key),
+            class: "rounded-lg px-3 py-1.5 #{key == @report.preset ? "bg-white font-medium shadow-sm" : "text-gray-500 hover:text-gray-800"}" %>
+    <% end %>
+  </nav>
+  <%= form_with url: reports_path, method: :get, class: "flex flex-wrap items-end gap-2" do |f| %>
+    <div>
+      <%= f.label :desde, "Desde", class: "label" %>
+      <%= f.date_field :desde, value: @report.from, class: "input mt-1 w-40" %>
+    </div>
+    <div>
+      <%= f.label :hasta, "Hasta", class: "label" %>
+      <%= f.date_field :hasta, value: @report.to, class: "input mt-1 w-40" %>
+    </div>
+    <%= f.submit "Aplicar", class: "btn-primary", name: nil %>
+  <% end %>
+</div>
+
+<%# 9 tarjetas del mismo tamaño: 3 columnas y filas de igual altura %>
+<div class="grid grid-cols-1 gap-6 md:auto-rows-fr md:grid-cols-2 xl:grid-cols-3">
+
+  <%# 1. Indicadores clave %>
+  <% kpis = @report.kpis %>
+  <%= render layout: "card", locals: { eyebrow: "Resumen", title: "Indicadores clave", subtitle: "Contra el periodo anterior" } do %>
+    <ul class="flex flex-col divide-y divide-gray-100">
+      <% [["Ventas totales", money(kpis[:total][0]), kpis[:total], @report.daily.map(&:last)],
+          ["Número de ventas", kpis[:count][0], kpis[:count], @report.daily_counts],
+          ["Ticket promedio", money(kpis[:average][0]), kpis[:average], @report.daily_averages],
+          ["Unidades vendidas", number_with_delimiter(kpis[:units][0], delimiter: ","), kpis[:units], @report.daily_units]].each do |label, value, (current, previous), spark| %>
+        <li class="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+          <div class="min-w-0">
+            <p class="text-sm text-gray-500"><%= label %></p>
+            <p class="flex flex-wrap items-baseline gap-2">
+              <span class="text-xl font-semibold"><%= value %></span>
+              <%= change_badge(percent_change(current, previous), compact: true) %>
+            </p>
+          </div>
+          <%= sparkline(spark) %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%# 2. Tendencia %>
+  <%= render layout: "card", locals: { eyebrow: "Tendencia", title: "Este periodo contra el anterior", subtitle: "MXN, #{period}" } do %>
+    <div class="flex gap-4 text-xs text-gray-500">
+      <span class="flex items-center gap-1.5"><span class="h-0.5 w-4 rounded" style="background: <%= ChartsHelper::CHART_BLUE %>"></span>Este periodo</span>
+      <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed" style="border-color: <%= ChartsHelper::CHART_ORANGE %>"></span>Periodo anterior</span>
+    </div>
+    <div class="mt-3">
+      <%= trend_chart(current: @report.daily, previous: @report.previous_daily, unit: :day,
+                      width: ReportsHelper::CHART_WIDTH, height: ReportsHelper::CHART_HEIGHT) %>
+    </div>
+  <% end %>
+
+  <%# 3. Ventas por día (o por mes) %>
+  <% by_day = @report.bars_unit == :day %>
+  <%= render layout: "card", locals: { eyebrow: "Ventas", title: by_day ? "Ventas diarias" : "Ventas mensuales", subtitle: "MXN, #{period}" } do %>
+    <%= sales_bar_chart(@report.bars, unit: @report.bars_unit) %>
+  <% end %>
+
+  <%# 4. Por categoría %>
+  <% categories = @report.by_category %>
+  <% categories_total = categories.sum { |_, total| total } %>
+  <%= render layout: "card", locals: { eyebrow: "Proporción", title: "Ventas por categoría", subtitle: "Porcentaje del total vendido" } do %>
+    <% if categories.empty? %>
+      <p class="text-sm text-gray-500">Sin datos en este periodo.</p>
+    <% else %>
+      <div class="flex justify-center"><%= donut_chart(categories) %></div>
+      <ul class="mt-5 flex flex-col gap-2 text-sm">
+        <% categories.each_with_index do |(name, total), i| %>
+          <li class="flex items-center gap-2" title="<%= name %>: <%= money(total) %>">
+            <span class="size-2.5 shrink-0 rounded-sm" style="background: <%= ReportsHelper::DONUT_COLORS[i % ReportsHelper::DONUT_COLORS.size] %>"></span>
+            <span class="flex-1 truncate"><%= name %></span>
+            <span class="font-medium"><%= categories_total.zero? ? 0 : (total * 100 / categories_total).round %>%</span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+
+  <%# 5. Productos más vendidos %>
+  <%= render layout: "card", locals: { eyebrow: "Comparación", title: "Productos más vendidos", subtitle: "Top 5 por unidades" } do %>
+    <%= bar_list(@report.top_products(5).map { |name, units, total| [name, units, "#{units} u · #{money(total)}"] }) %>
+  <% end %>
+
+  <%# 6. Salud del inventario %>
+  <% health = @report.inventory_health %>
+  <% total_products = health.values.sum %>
+  <% parts = [["En stock", health[:normal], "bg-emerald-500", "text-emerald-700"],
+              ["Stock bajo", health[:bajo], "bg-amber-400", "text-amber-700"],
+              ["Agotado", health[:sin_stock], "bg-red-500", "text-red-700"]] %>
+  <%= render layout: "card", locals: { eyebrow: "Estado", title: "Salud del inventario", subtitle: "Hoy, productos activos" } do %>
+    <p><span class="text-4xl font-semibold"><%= total_products %></span> <span class="text-gray-500">productos</span></p>
+    <div class="mt-4 flex h-3.5 gap-0.5 overflow-hidden rounded-full bg-gray-100">
+      <% parts.each do |label, count, color, _| %>
+        <% next if count.zero? %>
+        <div class="<%= color %>" style="width: <%= (count * 100.0 / total_products).round(1) %>%" title="<%= label %>: <%= count %>"></div>
+      <% end %>
+    </div>
+    <div class="mt-5 grid grid-cols-3 gap-2">
+      <% parts.each do |label, count, color, text| %>
+        <div class="rounded-xl bg-gray-50 p-3">
+          <p class="flex items-center gap-1.5 text-xs font-medium <%= text %>"><span class="size-2 shrink-0 rounded-full <%= color %>"></span><%= label %></p>
+          <p class="mt-1 text-2xl font-semibold"><%= count %></p>
+          <p class="text-xs text-gray-500"><%= total_products.zero? ? 0 : (count * 100.0 / total_products).round %>% del catálogo</p>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%# 7. Entradas vs salidas %>
+  <%= render layout: "card", locals: { eyebrow: "Inventario", title: "Entradas y salidas", subtitle: "Unidades por semana" } do %>
+    <div class="flex gap-4 text-xs text-gray-500">
+      <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm" style="background: <%= ChartsHelper::CHART_GREEN %>"></span>Entradas</span>
+      <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm" style="background: <%= ChartsHelper::CHART_ORANGE %>"></span>Salidas</span>
+    </div>
+    <div class="mt-3"><%= weekly_movements_chart(@report.movements_by_week) %></div>
+  <% end %>
+
+  <%# 8. Mapa de calor %>
+  <% heat = heat_blocks(@report.heatmap) %>
+  <% heat_max = heat.values.map(&:first).max.to_i %>
+  <%= render layout: "card", locals: { eyebrow: "Patrones", title: "¿Cuándo se vende más?", subtitle: "Ventas por día y horario" } do %>
+    <table class="w-full table-fixed border-separate border-spacing-1 text-[11px] text-gray-500">
+      <thead>
+        <tr>
+          <th class="w-9"></th>
+          <% ReportsHelper::HOUR_BLOCKS.each do |start| %><th class="font-normal"><%= start %>–<%= start + 2 %></th><% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% ReportsHelper::WEEKDAYS.each_with_index do |day, index| %>
+          <tr>
+            <th class="text-left font-normal"><%= day %></th>
+            <% ReportsHelper::HOUR_BLOCKS.each do |start| %>
+              <% count, total = heat[[index + 1, start]] %>
+              <td class="h-6 rounded" style="background: <%= heat_color(count, heat_max) %>"
+                  title="<%= day %> <%= start %>:00–<%= start + 2 %>:00 · <%= pluralize(count, "venta", plural: "ventas") %> · <%= money(total) %>"></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <div class="mt-3 flex items-center gap-1 text-xs text-gray-500">
+      Menos <% ReportsHelper::HEAT_COLORS.each do |color| %><span class="size-3 rounded-sm" style="background: <%= color %>"></span><% end %> Más
+    </div>
+  <% end %>
+
+  <%# 9. Mejores clientes %>
+  <%= render layout: "card", locals: { eyebrow: "Clientes", title: "Mejores clientes", subtitle: "Top 5 por monto comprado" } do %>
+    <%= bar_list(@report.top_customers.map { |name, count, total| [name, total, "#{money(total)} · #{pluralize(count, "compra", plural: "compras")}"] },
+                 empty: "Sin ventas a clientes registrados.", color: ChartsHelper::CHART_BLUE) %>
+  <% end %>
+</div>

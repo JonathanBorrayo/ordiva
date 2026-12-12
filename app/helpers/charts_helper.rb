@@ -4,9 +4,8 @@ module ChartsHelper
   CHART_GREEN = "#00B894".freeze
 
   # Gráfica 1: línea del periodo actual (con área) contra el periodo anterior (punteada)
-  def trend_chart(current:, previous:, unit:)
-    width, height = 640, 220
-    left, right, top, bottom = 64, 24, 12, 28
+  def trend_chart(current:, previous:, unit:, width: 640, height: 220)
+    left, right, top, bottom = (width < 500 ? 48 : 64), 24, 12, 28
     max = nice_max((current + previous).map { |_, total| total.to_f }.max)
     count = current.size
     step_x = (width - left - right).to_f / [ count - 1, 1 ].max
@@ -24,7 +23,7 @@ module ChartsHelper
       ])
     end
 
-    every = (count / 6.0).ceil
+    every = (count / (width < 500 ? 4.0 : 6.0)).ceil
     labels = current.each_with_index.filter_map do |(date, _), i|
       next unless (count - 1 - i) % every == 0
 
@@ -73,11 +72,12 @@ module ChartsHelper
     end
   end
 
-  def change_badge(percent)
-    return tag.span("Sin datos del periodo anterior", class: "text-xs text-gray-500") if percent.nil?
+  # compact: true muestra solo "▲ 4.1%", para tarjetas angostas
+  def change_badge(percent, compact: false)
+    return tag.span(compact ? "—" : "Sin datos del periodo anterior", class: "text-xs text-gray-500") if percent.nil?
 
     up = percent >= 0
-    tag.span("#{up ? "▲" : "▼"} #{percent.abs}% vs periodo anterior",
+    tag.span("#{up ? "▲" : "▼"} #{percent.abs}%#{" vs periodo anterior" unless compact}",
              class: "rounded-full px-2 py-0.5 text-xs font-medium #{up ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}")
   end
 
