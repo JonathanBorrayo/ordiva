@@ -99,7 +99,14 @@ module ReportsHelper
     end
   end
 
-  # Dona con el total al centro: rows = [[etiqueta, valor]]
+  def category_color(name)
+    return DONUT_COLORS.last if name == "Otras"
+
+    @category_order ||= Category.order(:id).pluck(:name)
+    index = @category_order.index(name)
+    index ? DONUT_COLORS[index % (DONUT_COLORS.size - 1)] : DONUT_COLORS.last
+  end
+  
   def donut_chart(rows)
     total = rows.sum { |_, value| value.to_f }
     radius, stroke = 52, 18
@@ -109,7 +116,7 @@ module ReportsHelper
     slices = rows.each_with_index.map do |(label, value), i|
       length = total.positive? ? circumference * value.to_f / total : 0
       gap = rows.size > 1 && length > 3 ? 1.5 : 0
-      slice = tag.circle(cx: 64, cy: 64, r: radius, fill: "none", stroke: DONUT_COLORS[i % DONUT_COLORS.size], "stroke-width": stroke,
+      slice = tag.circle(cx: 64, cy: 64, r: radius, fill: "none", stroke: category_color(label), "stroke-width": stroke,
                          "stroke-dasharray": "#{(length - gap).round(2)} #{circumference.round(2)}", "stroke-dashoffset": (-offset).round(2),
                          transform: "rotate(-90 64 64)") { tag.title("#{label}: #{money(value)}") }
       offset += length

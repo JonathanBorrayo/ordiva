@@ -89,7 +89,7 @@
       <ul class="mt-5 flex flex-col gap-2 text-sm">
         <% categories.each_with_index do |(name, total), i| %>
           <li class="flex items-center gap-2" title="<%= name %>: <%= money(total) %>">
-            <span class="size-2.5 shrink-0 rounded-sm" style="background: <%= ReportsHelper::DONUT_COLORS[i % ReportsHelper::DONUT_COLORS.size] %>"></span>
+            <span class="size-2.5 shrink-0 rounded-sm" style="background: <%= category_color(name) %>"></span>
             <span class="flex-1 truncate"><%= name %></span>
             <span class="font-medium"><%= categories_total.zero? ? 0 : (total * 100 / categories_total).round %>%</span>
           </li>
