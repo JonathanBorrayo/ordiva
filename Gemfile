@@ -73,4 +73,4 @@ gem "rails-i18n", "~> 8.1"
 
 gem "letter_opener_web", "~> 3.0", group: :development
 
-gem "csv", "~> 3.3"
+gem "csv", "~> 3.4"
